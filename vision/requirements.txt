@@ -1,0 +1,4 @@
+# Compatibilidad hacia atras para instalaciones desde vision/.
+# Recomendado: instalar desde la raiz del proyecto:
+#   pip install -r requirements.txt
+-r ../requirements.txt

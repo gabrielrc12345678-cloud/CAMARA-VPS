@@ -1,0 +1,21 @@
+services:
+  camara-web:
+    build: .
+    container_name: camara-web
+    ports:
+      - "8000:8000"
+    environment:
+      FLASK_HOST: 0.0.0.0
+      FLASK_PORT: 8000
+      FLASK_DEBUG: "false"
+      CAMERA_INDEX: 0
+      FRAME_WIDTH: 960
+      FRAME_HEIGHT: 540
+      TARGET_FPS: 30
+      JPEG_QUALITY: 80
+      FLIP_HORIZONTAL: "true"
+      SHOW_OVERLAY_TEXT: "false"
+    # El mapeo de /dev/video0 solo aplica en Linux.
+    # En Windows/macOS Docker Desktop, la webcam no suele exponerse al contenedor.
+    # devices:
+     # - "/dev/video0:/dev/video0"

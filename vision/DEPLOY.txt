@@ -1,0 +1,32 @@
+Despliegue independiente de la carpeta vision/
+========================================
+
+1) Estructura en el servidor o en la máquina con cámara y pantalla:
+   TU_DIR/
+     vision/          <- esta carpeta completa
+       app.py
+       requirements.txt
+       ...
+
+2) Instalación:
+   cd TU_DIR
+   python -m venv .venv
+   .venv\Scripts\activate          (Windows)
+   # source .venv/bin/activate     (Linux/macOS)
+   pip install -r vision/requirements.txt
+
+3) Variables de entorno (solo modo combinado con IA):
+   OPENAI_API_KEY=sk-...
+
+4) Ejecución (el directorio padre de "vision" debe estar en el contexto de Python):
+   cd TU_DIR
+   python -m vision --mode vision
+   python -m vision --mode combined
+
+   Equivalente:
+   python -m vision.app --mode vision
+
+5) VPS sin pantalla: OpenCV usa cv2.imshow en app.py; en servidor headless hace falta
+   X11/VNC o ejecutar vision en la Raspberry (o PC) que tenga display y cámara.
+
+6) Arranque con systemd (Linux): WorkingDirectory=TU_DIR y ExecStart=TU_DIR/.venv/bin/python -m vision --mode vision

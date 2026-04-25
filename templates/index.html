@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Camara</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <div class="dashboard">
+
+            <!-- PANEL DE CAMARA -->
+            <section class="panel camera-shell">
+                <div class="panel-title">Camara</div>
+
+                <div class="camera-panel">
+                    <div class="tv-frame">
+                        <div class="tv-led"></div>
+
+                        <!-- 🔥 CAMBIO CLAVE: usamos tu stream Flask -->
+                        <img id="cameraPreview"
+                             src="{{ url_for('video') }}"
+                             alt="Cámara en vivo"
+                             style="width: 100%; height: auto;">
+
+                    </div>
+                </div>
+
+                <!-- BOTÓN DESACTIVADO (no usamos cámara del navegador) -->
+                <section class="controls">
+                    <button id="cameraBtn" type="button" disabled>
+                        Cámara remota activa
+                    </button>
+                </section>
+
+                <p id="status" class="status">
+                    Transmitiendo desde el servidor...
+                </p>
+            </section>
+
+            <!-- PANEL DE MÉTRICAS (lo dejamos igual) -->
+            <section class="panel metrics-panel">
+                <button id="metricsToggleBtn" class="metrics-toggle" type="button" aria-expanded="false">
+                    Rendimiento
+                </button>
+
+                <div id="metricsContent" class="metrics-content">
+                    <h3 class="metrics-section-title">Vision</h3>
+                    <p>Estado stream: <span id="visionStreamValue">Desconocido</span></p>
+                    <p>FPS (vision): <span id="visionFpsValue">0</span></p>
+                    <p>Modo: <span id="visionModeValue">-</span></p>
+                    <p>Gesto: <span id="visionGestureValue">-</span></p>
+                    <p>Dedos: <span id="visionFingersValue">-</span></p>
+                    <p>Tarea: <span id="visionTaskValue">-</span></p>
+                    <p>Opcion: <span id="visionOptionValue">-</span></p>
+                    <p>Indice opcion: <span id="visionOptionIndexValue">0</span></p>
+                    <p>Opciones: <span id="visionOptionLabelsValue">-</span></p>
+                    <p>Zoom: <span id="visionZoomValue">-</span></p>
+                    <p>Rotacion: <span id="visionRotationValue">-</span></p>
+
+                    <h3 class="metrics-section-title">IA y seguridad</h3>
+                    <p>IA (estado): <span id="visionAiStateValue">-</span></p>
+                    <p>IA (cola): <span id="visionAiQueueValue">0</span></p>
+                    <p>Gestos seguros: <span id="visionSafeGesturesValue">-</span></p>
+                    <p>Gestos no seguros: <span id="visionUnsafeGesturesValue">-</span></p>
+                    <p>Ultima accion: <span id="visionLastActionValue">-</span></p>
+                    <p>Respuesta IA: <span id="visionLastResponseValue">-</span></p>
+                    <p>Error IA: <span id="visionLastErrorValue">-</span></p>
+
+                    <h3 class="metrics-section-title">Sistema</h3>
+                    <p>Overlay texto (debug): <span id="visionOverlayTextValue">-</span></p>
+
+                    <h3 class="metrics-section-title">Datos del navegador</h3>
+                    <p>FPS: <span id="fpsValue">0</span></p>
+                    <p>Red (tipo): <span id="netTypeValue">No disponible</span></p>
+                    <p>Red (bajada): <span id="downlinkValue">No disponible</span></p>
+                    <p>CPU (nucleos): <span id="cpuValue">No disponible</span></p>
+                    <p>RAM (dispositivo): <span id="ramValue">No disponible</span></p>
+                    <p>RAM JS usada: <span id="heapValue">No disponible</span></p>
+                    <p>Carga CPU estimada: <span id="cpuLoadValue">No disponible</span></p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+
+     <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+</body>
+</html>

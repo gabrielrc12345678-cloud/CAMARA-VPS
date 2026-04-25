@@ -1,0 +1,3 @@
+# Alias legado; mantiene instalación mínima de visión.
+# Recomendado: usar requirements.txt de la raiz para evitar drift de versiones.
+-r ../requirements.txt
