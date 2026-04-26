@@ -3,52 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Camara</title>
+    <title>Control de Camara Remota</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
     <main class="container">
         <div class="dashboard">
-
-            <!-- PANEL DE CAMARA -->
             <section class="panel camera-shell">
-                <div class="panel-title">Camara</div>
-
+                <div class="panel-title">Camara remota (VPS)</div>
                 <div class="camera-panel">
                     <div class="tv-frame">
                         <div class="tv-led"></div>
-
-                        <!-- 🔥 CAMBIO CLAVE: usamos tu stream Flask -->
-                        <img id="cameraPreview"
-                             src="{{ url_for('video') }}"
-                             alt="Cámara en vivo"
-                             style="width: 100%; height: auto;">
-
+                        <img
+                            id="cameraPreview"
+                            src="{{ url_for('video') }}"
+                            alt="Camara remota en vivo"
+                            style="width: 100%; height: auto;"
+                        >
                     </div>
                 </div>
-
-                <!-- BOTÓN DESACTIVADO (no usamos cámara del navegador) -->
                 <section class="controls">
                     <button id="cameraBtn" type="button" disabled>
-                        Cámara remota activa
+                        Stream administrado por sender
                     </button>
                 </section>
-
                 <p id="status" class="status">
-                    Transmitiendo desde el servidor...
+                    Esperando sender remoto...
                 </p>
             </section>
 
-            <!-- PANEL DE MÉTRICAS (lo dejamos igual) -->
             <section class="panel metrics-panel">
                 <button id="metricsToggleBtn" class="metrics-toggle" type="button" aria-expanded="false">
                     Rendimiento
                 </button>
-
                 <div id="metricsContent" class="metrics-content">
                     <h3 class="metrics-section-title">Vision</h3>
                     <p>Estado stream: <span id="visionStreamValue">Desconocido</span></p>
-                    <p>FPS (vision): <span id="visionFpsValue">0</span></p>
+                    <p>FPS (receptor): <span id="visionFpsValue">0</span></p>
                     <p>Modo: <span id="visionModeValue">-</span></p>
                     <p>Gesto: <span id="visionGestureValue">-</span></p>
                     <p>Dedos: <span id="visionFingersValue">-</span></p>
@@ -68,11 +59,19 @@
                     <p>Respuesta IA: <span id="visionLastResponseValue">-</span></p>
                     <p>Error IA: <span id="visionLastErrorValue">-</span></p>
 
-                    <h3 class="metrics-section-title">Sistema</h3>
+                    <h3 class="metrics-section-title">Sistema remoto</h3>
+                    <p>Sender conectado: <span id="visionSenderConnectedValue">-</span></p>
+                    <p>Senders activos: <span id="visionConnectedSendersValue">0</span></p>
+                    <p>Sender name: <span id="visionSenderNameValue">-</span></p>
+                    <p>Edad ultimo frame: <span id="visionFrameAgeValue">-</span></p>
+                    <p>Resolucion sender: <span id="visionResolutionValue">-</span></p>
+                    <p>Camara index: <span id="visionCameraIndexValue">-</span></p>
+                    <p>JPEG quality: <span id="visionJpegQualityValue">-</span></p>
+                    <p>Target FPS sender: <span id="visionTargetFpsValue">-</span></p>
                     <p>Overlay texto (debug): <span id="visionOverlayTextValue">-</span></p>
 
                     <h3 class="metrics-section-title">Datos del navegador</h3>
-                    <p>FPS: <span id="fpsValue">0</span></p>
+                    <p>FPS render browser: <span id="fpsValue">0</span></p>
                     <p>Red (tipo): <span id="netTypeValue">No disponible</span></p>
                     <p>Red (bajada): <span id="downlinkValue">No disponible</span></p>
                     <p>CPU (nucleos): <span id="cpuValue">No disponible</span></p>
@@ -81,11 +80,9 @@
                     <p>Carga CPU estimada: <span id="cpuLoadValue">No disponible</span></p>
                 </div>
             </section>
-
         </div>
     </main>
 
-
-     <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
 </body>
 </html>

@@ -1,15 +1,11 @@
-.git
-.gitignore
-.venv
-venv
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.log
 .env
+.git
+.gitignore
 .pytest_cache/
 .mypy_cache/
 .idea/
 .vscode/
-*.ipynb

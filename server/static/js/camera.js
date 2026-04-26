@@ -1,5 +1,3 @@
-const video = document.getElementById("cameraPreview");
-const cameraBtn = document.getElementById("cameraBtn");
 const metricsToggleBtn = document.getElementById("metricsToggleBtn");
 const metricsContent = document.getElementById("metricsContent");
 const statusText = document.getElementById("status");
@@ -10,6 +8,7 @@ const cpuValue = document.getElementById("cpuValue");
 const ramValue = document.getElementById("ramValue");
 const heapValue = document.getElementById("heapValue");
 const cpuLoadValue = document.getElementById("cpuLoadValue");
+
 const visionStreamValue = document.getElementById("visionStreamValue");
 const visionFpsValue = document.getElementById("visionFpsValue");
 const visionModeValue = document.getElementById("visionModeValue");
@@ -28,79 +27,40 @@ const visionUnsafeGesturesValue = document.getElementById("visionUnsafeGesturesV
 const visionLastActionValue = document.getElementById("visionLastActionValue");
 const visionLastResponseValue = document.getElementById("visionLastResponseValue");
 const visionLastErrorValue = document.getElementById("visionLastErrorValue");
+const visionSenderConnectedValue = document.getElementById("visionSenderConnectedValue");
+const visionConnectedSendersValue = document.getElementById("visionConnectedSendersValue");
+const visionSenderNameValue = document.getElementById("visionSenderNameValue");
+const visionFrameAgeValue = document.getElementById("visionFrameAgeValue");
+const visionResolutionValue = document.getElementById("visionResolutionValue");
+const visionCameraIndexValue = document.getElementById("visionCameraIndexValue");
+const visionJpegQualityValue = document.getElementById("visionJpegQualityValue");
+const visionTargetFpsValue = document.getElementById("visionTargetFpsValue");
 const visionOverlayTextValue = document.getElementById("visionOverlayTextValue");
 
-let stream = null;
-let frameCount = 0;
+let browserFrameCount = 0;
 let lastFpsTime = performance.now();
 let monitorIntervalId = null;
 
-async function startCamera() {
-    if (stream) {
-        statusText.textContent = "La camara ya esta encendida.";
-        return;
-    }
-
-    try {
-        stream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false,
-        });
-        video.srcObject = stream;
-        cameraBtn.textContent = "Apagar camara";
-        statusText.textContent = "Camara encendida correctamente.";
-        startFrameCounter();
-    } catch (error) {
-        statusText.textContent =
-            "No se pudo acceder a la camara. Revisa los permisos del navegador.";
-    }
-}
-
-function stopCamera() {
-    if (!stream) {
-        statusText.textContent = "La camara ya esta apagada.";
-        return;
-    }
-
-    stream.getTracks().forEach((track) => track.stop());
-    stream = null;
-    video.srcObject = null;
-    cameraBtn.textContent = "Encender camara";
-    statusText.textContent = "Camara apagada.";
-    fpsValue.textContent = "0";
-}
-
-async function toggleCamera() {
-    if (stream) {
-        stopCamera();
-        return;
-    }
-    await startCamera();
-}
-
-function startFrameCounter() {
+function startBrowserFrameCounter() {
+    const video = document.getElementById("cameraPreview");
     const hasVideoFrameCallback = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
-    if (!hasVideoFrameCallback) {
+    if (!hasVideoFrameCallback || !video) {
         return;
     }
 
     const onFrame = () => {
-        if (!stream) {
-            return;
-        }
-        frameCount += 1;
+        browserFrameCount += 1;
         video.requestVideoFrameCallback(onFrame);
     };
     video.requestVideoFrameCallback(onFrame);
 }
 
-function updateFps() {
+function updateBrowserFps() {
     const now = performance.now();
     const elapsed = (now - lastFpsTime) / 1000;
     if (elapsed >= 1) {
-        const fps = Math.round(frameCount / elapsed);
-        fpsValue.textContent = String(fps);
-        frameCount = 0;
+        fpsValue.textContent = String(Math.round(browserFrameCount / elapsed));
+        browserFrameCount = 0;
         lastFpsTime = now;
     }
 }
@@ -157,6 +117,7 @@ async function updateVisionMetrics() {
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
+
         const data = await response.json();
         const safeGestures = Array.isArray(data.safe_activation_gestures)
             ? data.safe_activation_gestures
@@ -166,8 +127,8 @@ async function updateVisionMetrics() {
             : [];
         const optionLabels = Array.isArray(data.option_labels) ? data.option_labels : [];
 
-        visionStreamValue.textContent = data.stream_active ? "Activo" : "Inactivo";
-        visionFpsValue.textContent = Number(data.fps || 0).toFixed(1);
+        visionStreamValue.textContent = data.stream_active ? "Activo" : "Esperando";
+        visionFpsValue.textContent = Number(data.receiver_fps || 0).toFixed(1);
         visionModeValue.textContent = data.mode || "-";
         visionGestureValue.textContent = data.gesture || "-";
         visionFingersValue.textContent = data.fingers || "-";
@@ -184,15 +145,34 @@ async function updateVisionMetrics() {
         visionLastActionValue.textContent = data.last_action || "-";
         visionLastResponseValue.textContent = data.last_response || "-";
         visionLastErrorValue.textContent = data.last_error || "-";
+        visionSenderConnectedValue.textContent = data.sender_connected ? "Si" : "No";
+        visionConnectedSendersValue.textContent = String(data.connected_senders ?? 0);
+        visionSenderNameValue.textContent = data.sender_name || "-";
+        visionFrameAgeValue.textContent =
+            data.last_frame_age_sec == null ? "-" : `${Number(data.last_frame_age_sec).toFixed(1)} s`;
+        visionResolutionValue.textContent = `${data.frame_width || 0}x${data.frame_height || 0}`;
+        visionCameraIndexValue.textContent = String(data.camera_index ?? 0);
+        visionJpegQualityValue.textContent = String(data.jpeg_quality ?? 80);
+        visionTargetFpsValue.textContent = String(data.target_fps ?? 0);
         visionOverlayTextValue.textContent = data.show_overlay_text ? "Activado" : "Desactivado";
+
+        statusText.textContent = data.stream_active
+            ? "Transmision activa desde sender remoto."
+            : "Esperando sender remoto...";
     } catch (error) {
+        statusText.textContent = "Sin conexion con estado del servidor.";
         visionStreamValue.textContent = "Error";
         visionLastErrorValue.textContent = "No se pudo leer /vision_status.";
     }
 }
 
-async function startMetricsMonitor() {
-    await updateVisionMetrics();
+function toggleMetricsPanel() {
+    const isOpen = metricsContent.classList.toggle("open");
+    metricsToggleBtn.setAttribute("aria-expanded", String(isOpen));
+}
+
+function startMetricsMonitor() {
+    void updateVisionMetrics();
     updateNetworkMetrics();
     updateHardwareMetrics();
     updateCpuLoadEstimate();
@@ -202,27 +182,16 @@ async function startMetricsMonitor() {
     }
     monitorIntervalId = setInterval(() => {
         void updateVisionMetrics();
-        updateFps();
+        updateBrowserFps();
         updateNetworkMetrics();
         updateHardwareMetrics();
         updateCpuLoadEstimate();
     }, 1000);
 }
 
-function toggleMetricsPanel() {
-    const isOpen = metricsContent.classList.toggle("open");
-    metricsToggleBtn.setAttribute("aria-expanded", String(isOpen));
-}
-
-// No activamos la cámara del navegador porque ahora usamos el stream de Flask.
-// cameraBtn.addEventListener("click", toggleCamera);
-
 metricsToggleBtn.addEventListener("click", toggleMetricsPanel);
 
 window.addEventListener("load", () => {
-    statusText.textContent = "Transmitiendo desde el servidor...";
-    cameraBtn.textContent = "Cámara remota activa";
-    cameraBtn.disabled = true;
-
+    startBrowserFrameCounter();
     startMetricsMonitor();
 });

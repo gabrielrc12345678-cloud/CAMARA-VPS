@@ -1,10 +1,38 @@
+# Entornos virtuales
 venv/
 .venv/
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Variables de entorno
 .env
+server/.env
+sender/.env
+
+# IDEs
 .idea/
 .vscode/
+
+# Logs
 *.log
+
+# Bases de datos
+*.db
+
+# Builds
+dist/
+build/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Backup local
+old_backup/
+
+# Docker
+*.env.local
